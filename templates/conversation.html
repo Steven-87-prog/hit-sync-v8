@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ other.full_name }} — Hit Sync{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">CONVERSATION</p><h1>{{ other.full_name }}</h1></div></div>
+<section class="panel chat-panel">
+  <div class="chat-log">
+    {% for message in chat %}
+    <div class="message {% if message.sender_id == g.user.id %}mine{% endif %}">
+      <strong>{{ message.sender_name }}</strong>
+      <p>{{ message.body }}</p>
+      <small>{{ message.created_at }}</small>
+    </div>
+    {% else %}<p class="muted">No messages yet.</p>{% endfor %}
+  </div>
+  <form method="post" class="inline grow">
+    <input name="body" placeholder="Write a message..." autocomplete="off" required>
+    <button class="button">Send</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Calendar — Hit Sync{% endblock %}
+{% block content %}
+<div class="page-heading calendar-heading">
+  <div>
+    <p class="eyebrow">CONFIRMED HITS</p>
+    <h1>{{ month_name }} {{ year }}</h1>
+    <p class="muted">Accepted hits appear on the full monthly calendar.</p>
+  </div>
+  <div class="inline">
+    <a class="button outline" href="{{ url_for('hit_calendar', year=previous_year, month=previous_month) }}">← Previous</a>
+    <a class="button outline" href="{{ url_for('hit_calendar') }}">Today</a>
+    <a class="button outline" href="{{ url_for('hit_calendar', year=next_year, month=next_month) }}">Next →</a>
+  </div>
+</div>
+
+<section class="calendar-shell">
+  <div class="calendar-weekdays">
+    {% for weekday in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
+      <div>{{ weekday }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="month-calendar">
+    {% for week in month_weeks %}
+      {% for day in week %}
+        {% if day == 0 %}
+          <div class="calendar-day empty-day"></div>
+        {% else %}
+          <div class="calendar-day {% if today.year == year and today.month == month and today.day == day %}today{% endif %}">
+            <div class="day-number">{{ day }}</div>
+            {% for hit in hits_by_day.get(day, []) %}
+              <article class="calendar-hit">
+                <strong>{{ hit.start_time|time12 }}–{{ hit.end_time|time12 }}</strong>
+                <span>{{ hit.other_name }}</span>
+                {% if hit.court %}<small>{{ hit.court }}</small>{% endif %}
+                <a class="calendar-cancel" href="{{ url_for('cancel_hit', request_id=hit.id) }}">Cancel</a>
+              </article>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Court Finder — Hit Sync{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">NEARBY COURT SUGGESTIONS</p>
+    <h1>Find a tennis court</h1>
+    <p class="muted">
+      Your exact location is used only in your browser to search for verified nearby tennis courts.
+      Hit Sync does not save or show your coordinates to other users.
+    </p>
+  </div>
+</div>
+
+<section class="panel stack">
+  <div class="privacy-callout">
+    <strong>Location privacy</strong>
+    <p>
+      Tap the button below and approve the browser permission. Your browser sends your
+      coordinates to OpenStreetMap's public court-search service only for this search. Hit Sync first verifies that a tennis court exists, then assigns the closest reliable park, school, club, recreation center, or sports-facility name.
+      Do not share a home address in your profile or messages.
+    </p>
+  </div>
+
+  <div class="form-grid">
+    <label>Search radius
+      <select id="court-radius">
+        <option value="3219">2 miles</option>
+        <option value="8047" selected>5 miles</option>
+        <option value="16093">10 miles</option>
+        <option value="32187">20 miles</option>
+      </select>
+    </label>
+
+    <label>Maximum results
+      <select id="court-limit">
+        <option value="8">8</option>
+        <option value="12" selected>12</option>
+        <option value="20">20</option>
+      </select>
+    </label>
+  </div>
+
+  <button class="button" id="find-courts-button" type="button">
+    Use my location and find courts
+  </button>
+
+  <p id="court-status" class="muted" aria-live="polite"></p>
+</section>
+
+<div id="court-results" class="court-grid"></div>
+
+<script>
+  window.HIT_SYNC_COURT_RETURN_USER = {{ return_user_id|tojson }};
+</script>
+{% endblock %}

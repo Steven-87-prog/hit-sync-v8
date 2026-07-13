@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }} — Hit Sync{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">PRACTICE GROUP</p><h1>{{ group.name }}</h1></div>
+</div>
+
+{% if is_owner %}
+<section class="panel">
+  <h2>Edit group name</h2>
+  <form method="post" action="{{ url_for('rename_group', group_id=group.id) }}" class="inline grow">
+    <input name="name" value="{{ group.name }}" required>
+    <button class="button" type="submit">Save name</button>
+  </form>
+</section>
+{% endif %}
+
+<div class="two-column">
+<section class="panel">
+  <h2>Members</h2>
+  {% for member in members %}
+  <div class="list-row">
+    <div>
+      <strong>{{ member.full_name }}</strong>
+      <p>UTR {{ member.utr or '—' }} · USTA {{ member.usta_rating or '—' }}</p>
+    </div>
+    {% if member.id != g.user.id %}
+      <a class="button small outline" href="{{ url_for('player_schedule', user_id=member.id) }}">View availability</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  {% if is_owner and available_friends %}
+  <hr>
+  <h3>Add an accepted friend</h3>
+  <form method="post" action="{{ url_for('add_group_member', group_id=group.id) }}" class="stack">
+    <select name="user_id">
+      {% for friend in available_friends %}<option value="{{ friend.id }}">{{ friend.full_name }}</option>{% endfor %}
+    </select>
+    <button class="button" type="submit">Add to group</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Invite the group for a hit</h2>
+  <form method="post" action="{{ url_for('invite_group_hit', group_id=group.id) }}" class="stack">
+    <label>Date<input type="date" name="proposed_date" required></label>
+    <div class="form-grid">
+      <label>Start<input type="time" name="start_time" required></label>
+      <label>End<input type="time" name="end_time" required></label>
+    </div>
+    <label>Court<input name="court" placeholder="Court or facility"></label>
+    <label>Note<textarea name="note" rows="3" placeholder="Practice sets, doubles, drills..."></textarea></label>
+    <button class="button" type="submit">Invite group</button>
+  </form>
+</section>
+</div>
+
+<section class="panel chat-panel">
+  <h2>Group messages</h2>
+  <div class="chat-log">
+    {% for message in group_chat %}
+    <div class="message {% if message.sender_id == g.user.id %}mine{% endif %}">
+      <strong>{{ message.sender_name }}</strong>
+      <p>{{ message.body }}</p>
+      <small>{{ message.created_at }}</small>
+    </div>
+    {% else %}<p class="muted">No group messages yet.</p>{% endfor %}
+  </div>
+  <form method="post" action="{{ url_for('send_group_message', group_id=group.id) }}" class="inline grow">
+    <input name="body" placeholder="Write to the group..." required>
+    <button class="button">Send</button>
+  </form>
+</section>
+{% endblock %}

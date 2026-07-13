@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Hit Sync — Find Your Tennis Partner{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">TENNIS MATCHMAKING & SCHEDULING</p>
+    <h1>From free time<br>to court time.</h1>
+    <p class="lead">Find compatible tennis partners based on skill level, city, age, preferences, and overlapping daily or weekly availability.</p>
+    <div class="actions">
+      {% if g.user %}
+        <a class="button" href="{{ url_for('dashboard') }}">Open Dashboard</a>
+      {% else %}
+        <a class="button" href="{{ url_for('register') }}">Create Account</a>
+        <a class="button outline" href="{{ url_for('login') }}">Log In</a>
+      {% endif %}
+      <a class="button outline" href="#features">Explore Features</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="match-score">96% MATCH</div>
+    <h3>Jordan M.</h3>
+    <p>UTR 9.4 · Dallas · Hard court</p>
+    <ul class="check-list">
+      <li>0.2 UTR difference</li>
+      <li>Available Tuesday at 5 PM</li>
+      <li>Prefers competitive singles</li>
+    </ul>
+  </div>
+</section>
+
+<section id="features" class="section">
+  <p class="eyebrow">FIVE MAIN FEATURES</p>
+  <h2>Everything needed to organize practice.</h2>
+  <div class="feature-grid">
+    <article><h3>User Profiles</h3><p>Track UTR, WTN, age, gender, city, handedness, surfaces, and playing preferences.</p></article>
+    <article><h3>Flexible Scheduling</h3><p>Enter one-time daily availability or save recurring weekly time blocks.</p></article>
+    <article><h3>Smart Matchmaking</h3><p>Filter and compare players by skill, age, gender, city, surface, and practice type.</p></article>
+    <article><h3>Friends & Groups</h3><p>Build teams, academy groups, or trusted friend circles for faster invitations.</p></article>
+    <article><h3>Messaging</h3><p>Coordinate times and courts with accepted friends without leaving the app.</p></article>
+  </div>
+</section>
+{% endblock %}

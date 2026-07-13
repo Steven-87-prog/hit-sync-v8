@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Find Players — Hit Sync{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">MATCH BY AVAILABILITY</p>
+    <h1>Find players</h1>
+    <p class="muted">Only players with overlapping availability appear here.</p>
+  </div>
+</div>
+
+<form method="get" class="panel filters">
+
+  <label class="search-field">Search player<input type="search" name="search" value="{{ request.args.get('search','') }}" placeholder="Name or username"></label>
+  <label>City<input name="city" value="{{ request.args.get('city','') }}"></label>
+  <label>Gender
+    <select name="gender"><option value="">Any</option>
+      {% for option in ['Male','Female','Nonbinary','Other'] %}
+      <option {% if request.args.get('gender') == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Min age<input type="number" name="min_age" value="{{ request.args.get('min_age','') }}"></label>
+  <label>Max age<input type="number" name="max_age" value="{{ request.args.get('max_age','') }}"></label>
+  <label>Min UTR<input type="number" step="0.1" name="min_utr" value="{{ request.args.get('min_utr','') }}"></label>
+  <label>Max UTR<input type="number" step="0.1" name="max_utr" value="{{ request.args.get('max_utr','') }}"></label>
+  <label>USTA rating
+    <select name="usta_rating"><option value="">Any</option>
+      {% for option in ['2.0','2.5','3.0','3.5','4.0','4.5','5.0','5.5','6.0','7.0'] %}
+      <option {% if request.args.get('usta_rating') == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Paid hits
+    <select name="paid_hits">
+      <option value="">Any</option>
+      <option value="1" {% if request.args.get('paid_hits') == '1' %}selected{% endif %}>Paid-hit players only</option>
+    </select>
+  </label>
+  <label>Maximum distance
+    <select name="max_distance">
+      <option value="">Any distance</option>
+      {% for option in [5,10,25,50] %}
+      <option value="{{ option }}" {% if request.args.get('max_distance') == option|string %}selected{% endif %}>{{ option }} miles</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Surface
+    <select name="surface"><option value="">Any</option>
+      {% for option in ['Hard','Clay','Grass','Indoor'] %}
+      <option {% if request.args.get('surface') == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Hand
+    <select name="handedness"><option value="">Any</option>
+      {% for option in ['Right-handed','Left-handed','Ambidextrous'] %}
+      <option {% if request.args.get('handedness') == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Practice type
+    <select name="play_type"><option value="">Any</option>
+      {% for option in ['Competitive singles','Casual hitting','Doubles','Drills','Serve practice','Fitness'] %}
+      <option {% if request.args.get('play_type') == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button class="button" type="submit">Apply filters</button>
+    <a class="button outline" href="{{ url_for('players') }}">Clear</a>
+  </div>
+</form>
+
+<div class="player-grid">
+{% for person in players %}
+<article class="player-card">
+  <div class="avatar">{{ person.full_name[0] }}</div>
+  <h3>{{ person.full_name }}</h3>
+  <p>@{{ person.username }}</p>
+  <div class="rating-row">
+    <span>UTR <strong>{{ person.utr if person.utr is not none else '—' }}</strong></span>
+    <span>WTN <strong>{{ person.wtn if person.wtn is not none else '—' }}</strong></span>
+    <span>USTA <strong>{{ person.usta_rating or '—' }}</strong></span>
+  </div>
+  <p>{{ person.age or 'Age not listed' }} · {{ person.gender or 'Gender not listed' }}</p>
+  <p>{{ person.city or 'City not listed' }}{% if person.state %}, {{ person.state }}{% endif %}</p>
+  <p>{% if person.distance_miles is not none %}{{ '%.1f'|format(person.distance_miles) }} miles away{% else %}Distance unavailable{% endif %}</p>
+  {% if person.paid_hits %}<span class="status accepted">Paid hits available</span>{% endif %}
+
+  <div class="overlap-box">
+    <strong>Available together</strong>
+    {% for overlap in person.overlaps[:3] %}<p>{{ overlap }}</p>{% endfor %}
+  </div>
+
+  <div class="card-actions">
+    <a class="button small outline" href="{{ url_for('player_schedule', user_id=person.id) }}">View schedule</a>
+    <a class="button small" href="{{ url_for('practice_request', user_id=person.id) }}">Request practice</a>
+    {% if person.id in friend_ids %}
+      <a class="button small outline" href="{{ url_for('conversation', user_id=person.id) }}">Message</a>
+    {% elif person.id in pending_ids %}
+      <span class="status pending">Request pending</span>
+    {% else %}
+      <form method="post" action="{{ url_for('friend_request', user_id=person.id) }}"><button class="button small outline">Add friend</button></form>
+    {% endif %}
+  </div>
+</article>
+{% else %}
+<section class="panel"><h3>No matching players found</h3><p class="muted">Try changing your filters or availability.</p></section>
+{% endfor %}
+</div>
+{% endblock %}

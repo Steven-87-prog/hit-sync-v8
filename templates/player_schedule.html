@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ player.full_name }}'s Schedule — Hit Sync{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">PLAYER AVAILABILITY</p><h1>{{ player.full_name }}'s schedule</h1><p class="muted">UTR {{ player.utr or '—' }} · Age {{ player.age or '—' }} · {{ player.city or 'City not listed' }}</p></div><a class="button" href="{{ url_for('practice_request', user_id=player.id) }}">Request practice</a></div>
+{% if overlaps %}<section class="panel"><h2>Your overlapping times</h2><div class="schedule-grid">{% for overlap in overlaps %}<div class="schedule-slot overlap-slot">{{ overlap }}</div>{% endfor %}</div></section>{% else %}<div class="flash warning">You do not currently have overlapping availability with this player.</div>{% endif %}
+<div class="two-column"><section class="panel"><h2>Recurring weekly availability</h2>{% for slot in schedule if slot.availability_type == 'weekly' %}<div class="list-row"><strong>{{ slot.weekday }}</strong><span>{{ slot.start_time|time12 }}–{{ slot.end_time|time12 }}</span></div>{% else %}<p class="muted">No recurring weekly availability.</p>{% endfor %}</section><section class="panel"><h2>One-time daily availability</h2>{% for slot in schedule if slot.availability_type == 'daily' %}<div class="list-row"><strong>{{ slot.specific_date }}</strong><span>{{ slot.start_time|time12 }}–{{ slot.end_time|time12 }}</span></div>{% else %}<p class="muted">No one-time daily availability.</p>{% endfor %}</section></div>
+{% endblock %}

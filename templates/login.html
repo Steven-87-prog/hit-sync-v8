@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Log In — Hit Sync{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Welcome back</h1>
+  <form method="post" class="stack">
+    <label>Username or email<input name="identifier" required></label>
+    <label>Password<input type="password" name="password" required></label>
+    <button class="button" type="submit">Log in</button>
+  </form>
+</div>
+{% endblock %}

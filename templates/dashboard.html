@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Hit Sync{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">WELCOME BACK</p><h1>{{ g.user.full_name }}</h1></div>
+  <div class="inline">
+    <a class="button outline" href="{{ url_for('hit_calendar') }}">Monthly Calendar</a>
+    <a class="button" href="{{ url_for('players') }}">Find a partner</a>
+  </div>
+</div>
+
+{% if pending_friends %}
+<section class="panel">
+  <h2>Friend requests</h2>
+  {% for person in pending_friends %}
+  <div class="list-row">
+    <div><strong>{{ person.full_name }}</strong><p>@{{ person.username }}</p></div>
+    <div class="inline">
+      <form method="post" action="{{ url_for('friend_respond', request_id=person.request_id, action='accepted') }}"><button class="button small">Accept</button></form>
+      <form method="post" action="{{ url_for('friend_respond', request_id=person.request_id, action='declined') }}"><button class="button small outline">Decline</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<div class="two-column">
+<section class="panel">
+  <h2>Add availability</h2>
+  <form method="post" action="{{ url_for('add_availability') }}" class="stack" id="availability-form">
+    <label>Availability type
+      <select name="availability_type" id="availability-type">
+        <option value="weekly">Recurring weekly</option>
+        <option value="daily">One-time daily</option>
+      </select>
+    </label>
+    <label id="weekday-field">Weekday
+      <select name="weekday">
+        {% for day in ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] %}
+          <option>{{ day }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label id="date-field" class="hidden">Specific date<input type="date" name="specific_date"></label>
+    <p class="time-help">Choose a time below. Hit Sync will display it using am/pm, such as 3:00 pm.</p>
+    <div class="form-grid">
+      <label>Start<input type="time" name="start_time" required></label>
+      <label>End<input type="time" name="end_time" required></label>
+    </div>
+    <button class="button" type="submit">Save availability</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Your availability</h2>
+  {% for item in availability %}
+  <div class="list-row">
+    <div>
+      <strong>{% if item.availability_type == 'weekly' %}Every {{ item.weekday }}{% else %}{{ item.specific_date }}{% endif %}</strong>
+      <p>{{ item.start_time|time12 }}–{{ item.end_time|time12 }}</p>
+    </div>
+    <form method="post" action="{{ url_for('delete_availability', availability_id=item.id) }}">
+      <button class="text-button">Remove</button>
+    </form>
+  </div>
+  {% else %}
+    <p class="muted">No availability added yet.</p>
+  {% endfor %}
+</section>
+</div>
+
+<section class="panel">
+  <h2>Upcoming practice requests</h2>
+  {% for item in upcoming %}
+  <div class="list-row">
+    <div>
+      <strong>{{ item.other_name }}</strong>
+      <p>{{ item.proposed_date }} · {{ item.start_time|time12 }}–{{ item.end_time|time12 }}{% if item.court %} · {{ item.court }}{% endif %}</p>
+      <span class="status {{ item.status }}">{{ item.status }}</span>
+    </div>
+    <div class="inline">
+      {% if item.recipient_id == g.user.id and item.status == 'pending' %}
+      <form method="post" action="{{ url_for('practice_respond', request_id=item.id, action='accepted') }}"><button class="button small">Accept</button></form>
+      <form method="post" action="{{ url_for('practice_respond', request_id=item.id, action='declined') }}"><button class="button small outline">Decline</button></form>
+      {% elif item.status == 'accepted' %}
+      <a class="button small danger-button" href="{{ url_for('cancel_hit', request_id=item.id) }}">Cancel hit</a>
+      {% elif item.sender_id == g.user.id and item.status == 'pending' %}
+      <a class="button small danger-button" href="{{ url_for('cancel_hit', request_id=item.id) }}">Cancel hit</a>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p class="muted">No upcoming requests.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Request Practice — Hit Sync{% endblock %}
+{% block content %}
+<div class="auth-card wide">
+  <p class="eyebrow">PRACTICE INVITATION</p>
+  <h1>Invite {{ other.full_name }}</h1>
+  <p class="muted">UTR {{ other.utr or '—' }} · {{ other.city or 'City not listed' }}</p>
+  <form method="post" class="stack">
+    <label>Date<input id="proposed-date" type="date" name="proposed_date" value="{{ draft_date }}" required></label>
+    <p class="time-help">Choose a time below. Hit Sync will display it using am/pm, such as 3:00 pm.</p>
+    <div class="form-grid">
+      <label>Start<input id="start-time" type="time" name="start_time" value="{{ draft_start }}" required></label>
+      <label>End<input id="end-time" type="time" name="end_time" value="{{ draft_end }}" required></label>
+    </div>
+    <label>Court or general location
+      <input id="court-input" name="court" value="{{ suggested_court }}" placeholder="Highland Park Tennis Center">
+    </label>
+    <button
+      class="button outline"
+      id="suggest-court-button"
+      type="button"
+      data-courts-url="{{ url_for('courts', user_id=other.id) }}"
+    >
+      Suggest a nearby court
+    </button>
+    <label>Note<textarea id="practice-note" name="note" rows="4" placeholder="Want to play a few practice sets?">{{ draft_note }}</textarea></label>
+    <button class="button" type="submit">Send request</button>
+  </form>
+</div>
+{% endblock %}

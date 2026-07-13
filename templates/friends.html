@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Friends & Groups — Hit Sync{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">YOUR TENNIS NETWORK</p><h1>Friends & groups</h1></div></div>
+
+<div class="two-column">
+<section class="panel">
+  <h2>Friends</h2>
+  {% for person in friends %}
+  <div class="list-row">
+    <div>
+      <strong>{{ person.full_name }}</strong>
+      <p>UTR {{ person.utr or '—' }} · USTA {{ person.usta_rating or '—' }}</p>
+      <p>{% if person.distance_miles is not none %}{{ '%.1f'|format(person.distance_miles) }} miles away{% else %}Distance unavailable{% endif %}</p>
+    </div>
+    <div class="inline">
+      <a class="button small outline" href="{{ url_for('player_schedule', user_id=person.id) }}">View availability</a>
+      <a class="button small outline" href="{{ url_for('conversation', user_id=person.id) }}">Message</a>
+      <a class="button small" href="{{ url_for('practice_request', user_id=person.id) }}">Invite</a>
+    </div>
+  </div>
+  {% else %}<p class="muted">No accepted friends yet.</p>{% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Create a group</h2>
+  <form method="post" action="{{ url_for('create_group') }}" class="inline grow">
+    <input name="name" placeholder="Varsity team" required>
+    <button class="button" type="submit">Create</button>
+  </form>
+  <hr>
+  {% for group in groups %}
+  <div class="list-row">
+    <strong>{{ group.name }}</strong>
+    <a class="button small outline" href="{{ url_for('group_detail', group_id=group.id) }}">Open</a>
+  </div>
+  {% else %}<p class="muted">No groups yet.</p>{% endfor %}
+</section>
+</div>
+{% endblock %}
